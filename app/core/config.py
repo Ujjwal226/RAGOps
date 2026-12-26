@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # LLM Provider (Groq)
     groq_api_key: str = ""
-    groq_model: str = "llama-3.1-8b-instant"
+    groq_model: str = "openai/gpt-oss-20b"
     groq_timeout_seconds: int = 30
 
     # Application
