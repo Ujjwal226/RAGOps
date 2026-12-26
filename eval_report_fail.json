@@ -1,0 +1,21 @@
+{
+  "run_id": "8871f859-0ef4-4211-abbc-9dcda78d77d7",
+  "dataset_id": "563d243c-6626-4274-a7ab-f4eb189dcb01",
+  "dataset_name": "ragops-default-eval",
+  "top_k": 1,
+  "min_recall_at_k": 0.99,
+  "metrics": {
+    "recall_at_k": 0.8889,
+    "precision_at_k": 0.8889,
+    "mrr": 0.8889,
+    "hit_rate": 0.8889,
+    "answer_relevance": 0.3083,
+    "faithfulness": 0.7877
+  },
+  "passed_gate": false,
+  "regression_detected": true,
+  "reasons": [
+    "Recall@1 (0.889) is below MIN_RECALL_AT_K (0.990).",
+    "Recall@1 regressed by 0.111 compared to baseline (1.000)."
+  ]
+}
