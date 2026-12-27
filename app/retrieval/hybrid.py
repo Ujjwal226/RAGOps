@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from sentence_transformers import CrossEncoder
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
 
 from app.core.config import get_settings
 from app.core.logging import get_logger
@@ -29,7 +31,9 @@ class RetrievedChunk:
 
 
 @lru_cache
-def get_reranker() -> CrossEncoder:
+def get_reranker() -> "CrossEncoder":
+    from sentence_transformers import CrossEncoder
+
     settings = get_settings()
     logger.info("Loading Cross-Encoder reranker: %s", settings.reranker_model)
     return CrossEncoder(settings.reranker_model)
@@ -71,7 +75,13 @@ class HybridRetriever:
     def __init__(self, db: Session) -> None:
         self.db = db
         self.settings = get_settings()
-        self.embedder = get_embedding_provider()
+        self._embedder = None
+
+    @property
+    def embedder(self):
+        if self._embedder is None:
+            self._embedder = get_embedding_provider()
+        return self._embedder
 
     def _vector_search(self, query_embedding: list[float], limit: int) -> list[dict[str, Any]]:
         embedding_str = "[" + ",".join(f"{x:.8f}" for x in query_embedding) + "]"
