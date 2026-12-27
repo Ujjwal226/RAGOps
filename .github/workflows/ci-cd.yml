@@ -52,6 +52,8 @@ jobs:
         run: pytest -v
 
       - name: Run deterministic retrieval evaluation gate
+        env:
+          JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
         run: python -m app.evaluation.cli --top-k 5 --min-recall 0.70 --output eval_report.json
 
       - name: Upload evaluation report
