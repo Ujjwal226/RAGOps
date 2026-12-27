@@ -25,7 +25,11 @@ class Settings(BaseSettings):
     backend_url: str = "http://localhost:8000"
 
     # Embeddings & Reranking
-    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_provider: str = "jina"
+    jina_api_key: str = ""
+    jina_timeout_seconds: int = 30
+    jina_batch_size: int = 64
+    embedding_model: str = "jina-embeddings-v3"
     embedding_dimension: int = 384
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     enable_reranker: bool = False
