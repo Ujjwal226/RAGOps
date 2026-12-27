@@ -1,10 +1,12 @@
 from uuid import uuid4
+from unittest.mock import MagicMock, patch
+from app.embeddings.provider import EmbeddingProvider
 from app.evaluation.metrics import (
     compute_retrieval_metrics,
     compute_token_overlap_faithfulness,
     compute_token_overlap_relevance,
 )
-from app.retrieval.hybrid import reciprocal_rank_fusion
+from app.retrieval.hybrid import HybridRetriever, reciprocal_rank_fusion
 
 
 def test_reciprocal_rank_fusion_merges_and_ranks():
@@ -56,3 +58,43 @@ def test_deterministic_faithfulness_and_relevance():
         "RAGOps uses PostgreSQL database.",
     )
     assert rel >= 0.4
+
+
+def test_embedding_provider_lazy_loading():
+    with patch("sentence_transformers.SentenceTransformer") as mock_st:
+        provider = EmbeddingProvider("sentence-transformers/all-MiniLM-L6-v2")
+        mock_st.assert_not_called()
+        assert provider._model is None
+
+
+def test_hybrid_retriever_skips_reranker_when_disabled():
+    mock_db = MagicMock()
+    retriever = HybridRetriever(mock_db)
+    with patch.object(retriever, "_vector_search", return_value=[
+        {"chunk_id": uuid4(), "document_id": uuid4(), "filename": "a.md", "chunk_index": 0, "content": "A", "metadata_json": {}, "score": 0.9},
+        {"chunk_id": uuid4(), "document_id": uuid4(), "filename": "b.md", "chunk_index": 0, "content": "B", "metadata_json": {}, "score": 0.8},
+    ]), patch.object(retriever, "_keyword_search", return_value=[]), \
+         patch("app.retrieval.hybrid.get_embedding_provider") as mock_embed, \
+         patch("app.retrieval.hybrid.get_reranker") as mock_reranker:
+        mock_embed.return_value.embed_query.return_value = [0.1] * 384
+        results = retriever.retrieve("test query", top_k=2, use_reranker=False)
+        assert len(results) == 2
+        mock_reranker.assert_not_called()
+
+
+def test_explicit_reranking_works_with_mocked_reranker():
+    mock_db = MagicMock()
+    retriever = HybridRetriever(mock_db)
+    c1, c2 = uuid4(), uuid4()
+    with patch.object(retriever, "_vector_search", return_value=[
+        {"chunk_id": c1, "document_id": uuid4(), "filename": "a.md", "chunk_index": 0, "content": "A", "metadata_json": {}, "score": 0.9},
+        {"chunk_id": c2, "document_id": uuid4(), "filename": "b.md", "chunk_index": 0, "content": "B", "metadata_json": {}, "score": 0.8},
+    ]), patch.object(retriever, "_keyword_search", return_value=[]), \
+         patch("app.retrieval.hybrid.get_embedding_provider") as mock_embed, \
+         patch("app.retrieval.hybrid.get_reranker") as mock_reranker:
+        mock_embed.return_value.embed_query.return_value = [0.1] * 384
+        mock_reranker.return_value.predict.return_value = [0.1, 0.95]
+        results = retriever.retrieve("test query", top_k=2, use_reranker=True)
+        mock_reranker.assert_called_once()
+        assert results[0].chunk_id == c2
+        assert results[0].rerank_score == 0.95

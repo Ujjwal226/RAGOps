@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dimension: int = 384
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-    enable_reranker: bool = True
+    enable_reranker: bool = False
 
     # Chunking
     chunk_size: int = 500
