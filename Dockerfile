@@ -13,8 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY requirements-backend.txt .
 RUN pip install --upgrade pip \
-    && pip wheel --no-cache-dir --wheel-dir /wheels --index-url https://download.pytorch.org/whl/cpu torch \
-    && pip wheel --no-cache-dir --wheel-dir /wheels --find-links=/wheels -r requirements-backend.txt
+    && pip wheel --no-cache-dir --wheel-dir /wheels -r requirements-backend.txt
 
 
 FROM python:3.12-slim AS runtime

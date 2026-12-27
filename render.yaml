@@ -11,5 +11,15 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: EMBEDDING_PROVIDER
+        value: jina
+      - key: JINA_API_KEY
+        sync: false
+      - key: EMBEDDING_MODEL
+        value: jina-embeddings-v3
+      - key: EMBEDDING_DIMENSION
+        value: "384"
+      - key: ENABLE_RERANKER
+        value: "false"
       - key: MIN_RECALL_AT_K
         value: "0.70"
